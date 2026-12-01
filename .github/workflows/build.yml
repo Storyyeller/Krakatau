@@ -16,7 +16,8 @@ jobs:
             archive: tar.gz
     steps:
       - uses: actions/checkout@master
-      - name: Compile and release
+      - name: Build krak2
+        id: compile
         uses: rust-build/rust-build.action@v1.4.5
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -25,6 +26,13 @@ jobs:
           SRC_DIR: cli
           RUSTTARGET: ${{ matrix.target }}
           ARCHIVE_TYPES: ${{ matrix.archive }}
+          UPLOAD_MODE: none
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          path: |
+            ${{ steps.compile.outputs.BUILT_ARCHIVE }}
+            ${{ steps.compile.outputs.BUILT_CHECKSUM }}
   msys2-build-test:
     strategy:
       fail-fast: false

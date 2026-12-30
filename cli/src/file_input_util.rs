@@ -20,14 +20,17 @@ pub fn read_files(p: &Path, ext: &str, mut cb: impl FnMut(&str, &[u8]) -> Result
         let mut inbuf = Vec::new();
         let file = fs::File::open(p)?;
         let mut zip = zip::ZipArchive::new(file)?;
-        let ext = format!(".{}", ext); // temp hack
 
         for i in 0..zip.len() {
             let mut file = zip.by_index_with_options(i, zip::read::ZipReadOptions::default().ignore_crc32(true))?;
             // println!("found {} {:?} {} {}", i, file.name(), file.size(), file.compressed_size());
 
             let name = file.name()?.into_owned();
-            if !name.trim_end_matches('/').ends_with(&ext) {
+            if !name
+                .trim_end_matches('/')
+                .rsplit_once('.')
+                .is_some_and(|(_, suffix)| suffix.eq_ignore_ascii_case(ext))
+            {
                 continue;
             }
 
